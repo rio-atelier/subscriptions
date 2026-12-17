@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F3F7FD">
+<title>サブスク管理室</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="app-icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Shippori+Mincho:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== Pearl Blue Bunny — Official shared design tokens (02_TOKENS/design-tokens.css) ===== */
+:root{
+  --pbb-pearl-white:#F9FAFE; --pbb-snow-white:#FFFFFF; --pbb-pearl-blue:#A9BFE8; --pbb-royal-mist-blue:#829ED2;
+  --pbb-ice-blue:#E7EFFB; --pbb-powder-blue:#D6E3F6; --pbb-soft-lavender:#DCD6F0; --pbb-rose-mist:#EBD5E0;
+  --pbb-pearl-silver:#DCE2EC; --pbb-champagne-gold:#D8C49D; --pbb-cloud-gray:#EEF1F7; --pbb-deep-blue-gray:#53627F;
+  --pbb-muted-blue-gray:#8995AA; --pbb-light-gray:#AAB2C1; --pbb-soft-border:#DFE6F2; --pbb-rabbit-card:#FEFBFF;
+  --pbb-gradient-blue:linear-gradient(135deg,#B8CBEE 0%,#91ACDF 100%);
+  --pbb-gradient-background:linear-gradient(180deg,#FFFFFF 0%,#F3F7FD 100%);
+  --pbb-gradient-lavender:linear-gradient(135deg,#E8E2F5 0%,#D8D9F1 100%);
+  --pbb-font-sans:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+  --pbb-font-login-heading:"Shippori Mincho","Noto Serif JP",serif;
+  --pbb-size-primary-value:18px; --pbb-size-primary-value-weight:500; --pbb-size-secondary-number:11px;
+  --pbb-size-card-heading:11.5px; --pbb-size-todo-item:11.5px; --pbb-size-notice-body:11.5px; --pbb-size-notice-date:11px;
+  --pbb-size-report-body:11px; --pbb-size-supplement:10.5px; --pbb-size-date-pill:10.5px;
+  --pbb-size-badge-heading:10px; --pbb-size-badge-supplement:9px; --pbb-size-tab-label:11px;
+  --pbb-size-login-input:14px; --pbb-size-login-button:14px; --pbb-size-login-description:12px; --pbb-size-login-heading:19px;
+}
+/* ===== Base ===== */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--pbb-font-sans);background:var(--pbb-gradient-background);color:var(--pbb-deep-blue-gray);min-height:100vh;min-height:100dvh}
+.hidden{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 10px 40px}
+h1.app-title{font-size:22px;font-weight:700;letter-spacing:.05em;color:var(--pbb-deep-blue-gray);margin:2px 4px 2px}
+.sub{font-size:var(--pbb-size-login-description);color:var(--pbb-muted-blue-gray);margin:0 4px}
+.goldline{height:1px;background:linear-gradient(90deg,transparent,var(--pbb-champagne-gold),transparent);margin:10px 0 12px;opacity:.8}
+/* Card: #FEFBFF flat, no glass / no gradient (SPEC: うさぎ色). Double frame per SPEC §7 */
+.card{background:var(--pbb-rabbit-card);border:1.5px solid #D5DBF5;border-radius:20px;padding:9px 12px 8px;margin-bottom:12px;box-shadow:inset 0 0 0 3px #FFFFFF,inset 0 0 0 4.5px #DCE4F7,0 4px 14px rgba(131,158,210,.07)}
+.label{font-size:15px;font-weight:700;color:var(--pbb-deep-blue-gray);letter-spacing:.05em;margin:4px 0 10px}
+.label::after{content:'';display:block;height:1px;background:linear-gradient(90deg,var(--pbb-champagne-gold),transparent);margin-top:5px;opacity:.7}
+.note{font-size:var(--pbb-size-report-body);color:var(--pbb-muted-blue-gray);line-height:1.7}
+.err{font-size:13px;color:#A8556F;line-height:1.6}
+button{font-family:inherit}
+button.main{min-height:44px;padding:0 22px;border-radius:22px;background:linear-gradient(180deg,#CDDDF7 0%,#AEC6EF 42%,#91ACDF 100%);color:#fff;border:1px solid rgba(130,158,210,.6);font-weight:700;font-size:14px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 12px rgba(120,158,210,.25);text-shadow:0 1px 1px rgba(90,120,190,.25)}
+button.main:active{transform:scale(.97)}
+button.main:disabled{background:var(--pbb-soft-border);color:#93A1BC;box-shadow:none;text-shadow:none;cursor:default;transform:none}
+button.ghost{min-height:44px;padding:0 18px;border-radius:22px;background:linear-gradient(180deg,#FFFFFF,#F2F7FD);border:1px solid #B9CBEA;color:#3D4E78;font-weight:700;font-size:13.5px;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 2px 8px rgba(120,158,210,.12)}
+button.ghost:active{transform:scale(.97);background:var(--pbb-powder-blue)}
+button.ghost:disabled{opacity:.5;cursor:default;transform:none}
+button.danger{background:linear-gradient(180deg,#E7BFD1,#D89FB4);border:1px solid #D89FB4;color:#fff;font-weight:700}
+.linkbtn{background:none;border:none;color:var(--pbb-royal-mist-blue);font-weight:700;font-size:13px;cursor:pointer;padding:8px 10px;border-radius:999px}
+.linkbtn:active{background:var(--pbb-ice-blue)}
+/* Inputs: pearl-glass style is for input fields only */
+input[type=text],input[type=number],input[type=date],input[type=month],input[type=email],input[type=password],input[type=search],textarea{width:100%;padding:11px 12px;border:1px solid var(--pbb-soft-border);border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,.75) 0%,rgba(231,239,251,.55) 55%,rgba(255,255,255,.9) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,1),inset 0 2px 6px rgba(131,158,210,.12),0 1px 3px rgba(131,158,210,.08);color:var(--pbb-deep-blue-gray);font-family:inherit;font-size:16px;margin-bottom:10px;-webkit-appearance:none;appearance:none}
+textarea{min-height:96px;resize:vertical;line-height:1.7}
+input::placeholder,textarea::placeholder{color:var(--pbb-muted-blue-gray)}
+input:focus,textarea:focus{border-color:var(--pbb-royal-mist-blue);box-shadow:0 0 0 3px rgba(130,158,210,.16),inset 0 2px 5px rgba(131,158,210,.09);outline:none}
+label.flabel{font-size:12px;color:var(--pbb-muted-blue-gray);display:block;margin:0 0 3px 2px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-height:36px;padding:0 14px;border-radius:999px;background:linear-gradient(180deg,#FFFFFF,#F4F8FD);border:1px solid #C4D4EF;color:#3D4E78;font-weight:700;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;box-shadow:inset 0 1px 0 #fff,0 2px 5px rgba(131,158,210,.10)}
+.chip:active{transform:scale(.96)}
+.chip.on{background:linear-gradient(180deg,#CDDDF7,#91ACDF);color:#fff;border-color:rgba(130,158,210,.5)}
+.chip .cnt{font-size:11px;opacity:.75;font-weight:500}
+/* Segmented switch (レシピの .seg 様式) */
+.seg{display:flex;gap:0;background:linear-gradient(180deg,#D9E5F8,#E9F1FC);border:1px solid #C2D5F0;border-radius:999px;padding:3px;box-shadow:inset 0 2px 6px rgba(120,158,210,.20)}
+.seg button{flex:1;min-height:36px;border:none;background:transparent;border-radius:999px;color:#66779F;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit}
+.seg button.on{background:linear-gradient(180deg,#CDDDF7,#91ACDF);color:#fff;box-shadow:0 3px 9px rgba(120,158,210,.30)}
+.seg button:disabled{opacity:.5;cursor:default}
+/* Subscription rows */
+.sname{font-size:15px;font-weight:700;color:var(--pbb-deep-blue-gray);letter-spacing:.03em;margin:2px 0 4px;word-break:break-word}
+.sdesc{font-size:13px;color:var(--pbb-deep-blue-gray);line-height:1.7;margin:0 0 6px;word-break:break-word;white-space:pre-wrap}
+.smemo{font-size:12.5px;color:var(--pbb-deep-blue-gray);line-height:1.7;background:var(--pbb-ice-blue);border-radius:10px;padding:7px 10px;margin:0 0 8px;word-break:break-word;white-space:pre-wrap}
+.smemo .mtag{font-size:10.5px;font-weight:700;color:#4A6FA5;display:block;margin-bottom:2px}
+.srow-btns{display:flex;gap:8px;margin-top:10px}
+.srow-btns button{flex:1}
+/* Summary header */
+.sum-grid{display:flex;gap:10px}
+.sum-cell{flex:1;min-width:0}
+.sum-label{font-size:var(--pbb-size-card-heading);font-weight:700;color:var(--pbb-muted-blue-gray);letter-spacing:.04em;margin:2px 0 3px}
+.sum-val{font-size:var(--pbb-size-primary-value);font-weight:var(--pbb-size-primary-value-weight);color:var(--pbb-deep-blue-gray);margin:0;word-break:break-word}
+.sum-sub{font-size:var(--pbb-size-supplement);color:var(--pbb-muted-blue-gray);margin:2px 0 0;line-height:1.6;word-break:break-word}
+/* Badges & meta */
+.badge{display:inline-block;font-size:var(--pbb-size-badge-heading);font-weight:700;color:#A8556F;background:var(--pbb-rose-mist);border-radius:999px;padding:2px 9px;margin-left:6px;vertical-align:2px;letter-spacing:.04em}
+.pill{display:inline-block;font-size:var(--pbb-size-date-pill);font-weight:700;color:#4A6FA5;background:var(--pbb-ice-blue);border-radius:999px;padding:2px 9px;margin-right:5px}
+.pill.off{color:var(--pbb-muted-blue-gray);background:var(--pbb-cloud-gray)}
+.group-label{font-size:13px;font-weight:700;color:var(--pbb-muted-blue-gray);letter-spacing:.05em;margin:16px 4px 8px}
+.amount{font-size:16px;font-weight:700;color:var(--pbb-deep-blue-gray)}
+.amount .unknown{color:#A8556F;font-size:14px}
+/* Monthly memo */
+.month-nav{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.month-nav input[type=month]{flex:1;margin-bottom:0}
+.month-nav button{flex:0 0 auto;min-height:44px}
+/* Modal */
+.cfm-back{position:fixed;inset:0;z-index:300;background:rgba(83,98,127,.38);display:flex;align-items:center;justify-content:center;padding:20px}
+.cfm-card{background:var(--pbb-rabbit-card);border:1px solid var(--pbb-soft-border);border-radius:20px;box-shadow:0 18px 40px rgba(83,98,127,.20);padding:22px 18px 18px;width:min(340px,90vw)}
+.cfm-msg{font-size:14px;color:var(--pbb-deep-blue-gray);margin:0 0 16px;line-height:1.7;text-align:center;white-space:pre-wrap}
+.cfm-row{display:flex;gap:10px}
+.cfm-row button{flex:1}
+.empty{text-align:center;padding:18px 8px}
+.empty img{width:130px;max-width:50%;opacity:.95}
+.spin{display:inline-block;width:18px;height:18px;border:3px solid var(--pbb-powder-blue);border-top-color:var(--pbb-royal-mist-blue);border-radius:50%;animation:sp 0.8s linear infinite;vertical-align:-4px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.auth-head{font-family:var(--pbb-font-login-heading);font-size:var(--pbb-size-login-heading);font-weight:600;color:var(--pbb-deep-blue-gray);letter-spacing:.06em;margin:6px 0 4px;text-align:center}
+.auth-mascot{display:block;width:120px;margin:6px auto 0}
+input.auth-in{font-size:var(--pbb-size-login-input)}
+button.auth-btn{font-size:var(--pbb-size-login-button);width:100%}
+.loading{text-align:center;padding:60px 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ===== セッション復元中（復元が終わるまでこれだけを表示する） ===== -->
+  <div id="viewLoading">
+    <div class="loading">
+      <img class="auth-mascot" src="assets/mascot.png" alt="">
+      <p class="note" style="margin-top:16px"><span class="spin"></span>セッションを復元しています…</p>
+    </div>
+  </div>
+
+  <!-- ===== ログイン ===== -->
+  <div id="viewAuth" class="hidden">
+    <img class="auth-mascot" src="assets/mascot.png" alt="Pearl Blue Bunny マスコット">
+    <p class="auth-head">サブスク管理室</p>
+    <p class="sub" style="text-align:center;margin-bottom:14px">ログインして、サブスク管理室を開いてください。</p>
+    <div class="card">
+      <p class="label">ログイン</p>
+      <label class="flabel">メールアドレス</label>
+      <input type="email" class="auth-in" id="authEmail" autocomplete="email">
+      <label class="flabel">パスワード</label>
+      <input type="password" class="auth-in" id="authPass" autocomplete="current-password">
+      <button class="main auth-btn" id="authSignIn">ログイン</button>
+      <p class="note" style="margin-top:10px">このアプリは新規登録を受け付けていません。アカウントをお持ちの方のみログインできます。</p>
+      <p class="err" id="authMsg" style="margin-top:6px"></p>
+    </div>
+  </div>
+
+  <!-- ===== アプリ本体 ===== -->
+  <div id="viewApp" class="hidden">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><h1 class="app-title">サブスク管理室</h1><p class="sub">課金の予定と確認は、ここで。</p></div>
+      <button class="linkbtn" id="authSignOut" type="button">ログアウト</button>
+    </div>
+    <div class="goldline"></div>
+
+    <!-- 一覧 -->
+    <div id="viewList">
+      <!-- 集計ヘッダー -->
+      <div class="card">
+        <p class="label">今月の課金</p>
+        <div class="sum-grid">
+          <div class="sum-cell">
+            <p class="sum-label">今月合計</p>
+            <p class="sum-val" id="sumMonthTotal">—</p>
+          </div>
+          <div class="sum-cell">
+            <p class="sum-label">今月これから落ちる分</p>
+            <p class="sum-val" id="sumRemaining">—</p>
+          </div>
+        </div>
+        <p class="sum-sub" id="sumNext" style="margin-top:8px">次回課金: —</p>
+      </div>
+
+      <!-- 課金2日前確認枠 -->
+      <div class="card hidden" id="confirmCard">
+        <p class="label">課金2日前の確認</p>
+        <p class="note" style="margin-bottom:8px">明後日に課金されるサブスクがあります。続けるかどうか教えてください。</p>
+        <div id="confirmBody"></div>
+      </div>
+
+      <button class="main" id="addOpen" type="button" style="width:100%;margin-bottom:12px">＋ サブスクを追加</button>
+      <p class="err hidden" id="listErr"></p>
+      <div id="listBody"></div>
+      <div id="cancelledWrap" class="hidden">
+        <p class="group-label">解約済み</p>
+        <div id="cancelledBody"></div>
+      </div>
+
+      <!-- 月次メモ -->
+      <div class="card" style="margin-top:16px">
+        <p class="label">月次メモ</p>
+        <div class="month-nav">
+          <button class="ghost" id="memoPrev" type="button">← 前月</button>
+          <input type="month" id="memoMonth">
+          <button class="ghost" id="memoNext" type="button">翌月 →</button>
+        </div>
+        <label class="flabel">その月のサブスク支出（円・未入力可）</label>
+        <input type="number" id="memoSpent" min="0" max="100000000" step="1" inputmode="numeric" placeholder="未入力">
+        <label class="flabel">使っていないサブスク等のメモ（1000字まで）</label>
+        <textarea id="memoUnused" maxlength="1000" style="min-height:72px"></textarea>
+        <p class="err hidden" id="memoErr"></p>
+        <p class="note hidden" id="memoSaved" style="color:#3E7C4F">保存しました。</p>
+        <button class="main" id="memoSave" type="button" style="width:100%">月次メモを保存する</button>
+      </div>
+    </div>
+
+    <!-- 追加・編集フォーム -->
+    <div id="viewForm" class="hidden">
+      <button class="ghost" id="formBack" type="button">← もどる</button>
+      <div class="card" style="margin-top:12px">
+        <p class="label" id="formTitle">サブスクを追加</p>
+        <label class="flabel">サービス名（80字まで・空でも保存できます）</label>
+        <input type="text" id="fName" maxlength="80" placeholder="サービス名">
+        <label class="flabel">明細請求名（80字まで）</label>
+        <input type="text" id="fBillingName" maxlength="80" placeholder="明細に載る名前">
+        <label class="flabel">金額（円・未入力＝要確認）</label>
+        <input type="number" id="fAmount" min="0" max="10000000" step="1" inputmode="numeric" placeholder="未入力">
+        <label class="flabel">課金サイクル</label>
+        <div class="seg" id="fCycleSeg" style="margin-bottom:10px">
+          <button type="button" data-cycle="monthly">月額</button>
+          <button type="button" data-cycle="yearly">年額</button>
+        </div>
+        <div id="monthBlock">
+          <label class="flabel">更新月（年額のみ・1〜12、空＝要確認）</label>
+          <input type="number" id="fMonth" min="1" max="12" step="1" inputmode="numeric" placeholder="未入力">
+        </div>
+        <label class="flabel">課金日（1〜31、空＝要確認）</label>
+        <input type="number" id="fDay" min="1" max="31" step="1" inputmode="numeric" placeholder="未入力">
+        <label class="flabel">支払い方法（60字まで）</label>
+        <input type="text" id="fPayment" maxlength="60">
+        <label class="flabel">メモ（300字まで）</label>
+        <textarea id="fNote" maxlength="300" style="min-height:64px"></textarea>
+        <p class="err hidden" id="formErr"></p>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button class="main" id="formSave" type="button" style="flex:1">保存する</button>
+          <button class="ghost" id="formCancel" type="button">キャンセル</button>
+        </div>
+        <p class="note">保存ボタンが押されるまで、内容は保存されません。</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- アプリ内確認モーダル -->
+<div class="cfm-back hidden" id="cfmBack">
+  <div class="cfm-card">
+    <p class="cfm-msg" id="cfmMsg"></p>
+    <div id="cfmExtra"></div>
+    <div class="cfm-row">
+      <button class="ghost" id="cfmCancel" type="button">キャンセル</button>
+      <button class="main" id="cfmOk" type="button">OK</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   CONFIG — 家計簿・レシピと同一プロジェクト（publishable key は公開キー）
+   ============================================================ */
+const SUPABASE_URL = "https://hydseptrtohtsztgpyti.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_bXn_JSST8lKaN1lYHzzxWw_KxjJAFg1";
+
+/* ---------- ユーティリティ ---------- */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('gesturechange', e => e.preventDefault());
+const yen = n => '¥' + Number(n || 0).toLocaleString('ja-JP');
+
+/* ---------- 状態 ---------- */
+let items = [];            // subscriptions テーブルの行（DBのカラム名のまま）
+let editId = null;         // 編集中の行 id（null = 追加モード）
+let formCycle = 'monthly'; // フォームの課金サイクル選択
+let memoMonth = '';        // 表示中の月次メモの月キー（yyyy-mm）
+
+/* ============================================================
+   認証ストレージ — 家計簿・レシピから複製（DB名 'ledger-app' / ストア 'kv'、
+   セッションキーは supabase-js 既定のまま＝家計簿・レシピと同一になる）
+   ============================================================ */
+const idbStore = {
+  db: null,
+  open(){ return new Promise((res, rej) => {
+    if(this.db) return res(this.db);
+    const rq = indexedDB.open('ledger-app', 1);
+    rq.onupgradeneeded = () => { rq.result.createObjectStore('kv'); };
+    rq.onsuccess = () => { this.db = rq.result; res(this.db); };
+    rq.onerror = () => rej(rq.error);
+  }); },
+  async getItem(key){
+    try{ const db = await this.open();
+      const v = await new Promise((res, rej) => { const rq = db.transaction('kv').objectStore('kv').get(key); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error); });
+      if(v != null) return v;
+    }catch(e){}
+    try{ return localStorage.getItem(key); }catch(e){ return null; }
+  },
+  async setItem(key, value){
+    try{ localStorage.setItem(key, value); }catch(e){}
+    try{ const db = await this.open();
+      await new Promise((res, rej) => { const rq = db.transaction('kv','readwrite').objectStore('kv').put(value, key); rq.onsuccess = () => res(); rq.onerror = () => rej(rq.error); });
+    }catch(e){}
+  },
+  async removeItem(key){
+    try{ localStorage.removeItem(key); }catch(e){}
+    try{ const db = await this.open();
+      await new Promise((res, rej) => { const rq = db.transaction('kv','readwrite').objectStore('kv').delete(key); rq.onsuccess = () => res(); rq.onerror = () => rej(rq.error); });
+    }catch(e){}
+  }
+};
+let sb = null, sbUser = null;
+if(window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY){
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { storage: idbStore, persistSession: true, autoRefreshToken: true } });
+}
+
+/* ---------- アプリ内モーダル（ブラウザ標準 confirm は使わない。レシピと同型） ---------- */
+let cfmResolve = null;
+function askConfirm(msg, okLabel, danger){
+  return new Promise(res => {
+    cfmResolve = res;
+    $('cfmMsg').textContent = msg;
+    $('cfmExtra').innerHTML = '';
+    $('cfmOk').textContent = okLabel || 'OK';
+    $('cfmOk').className = danger ? 'main danger' : 'main';
+    $('cfmBack').classList.remove('hidden');
+  });
+}
+function cfmDone(v){
+  $('cfmBack').classList.add('hidden');
+  $('cfmExtra').innerHTML = '';
+  if(cfmResolve){ const r = cfmResolve; cfmResolve = null; r(v); }
+}
+$('cfmOk').onclick = () => cfmDone(true);
+$('cfmCancel').onclick = () => cfmDone(false);
+
+/* ==== CALC BEGIN ====
+   計算ロジック（すべて描画時計算、DBに保存しない。仕様書 第1章 §4.7）
+   日付は閲覧者のローカル時刻で扱い、時刻部分は切り捨てて日単位で比較する。
+   ============================================================ */
+function dateOnly(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function todayLocal(){ return dateOnly(new Date()); }
+function pad2(n){ return String(n).padStart(2, '0'); }
+function fmtDateKey(d){ return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+function fmtDateJP(d){ return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日'; }
+function daysInMonth(y, m0){ return new Date(y, m0 + 1, 0).getDate(); }
+function clampedDate(y, m0, day){ return new Date(y, m0, Math.min(day, daysInMonth(y, m0))); }
+function diffDays(from, to){
+  return Math.round((Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) / 86400000);
+}
+/* 次回課金日。計算できない場合（課金日 null、年額で更新月 null）は null を返す。
+   月額＝毎月の課金日、年額＝更新月＋課金日。課金日がその月の日数を超える場合は月末日にクランプ。
+   今日が課金日当日なら次回は今日（当日を過ぎて初めて次周期に進む）。 */
+function nextBillingDate(sub, today){
+  if(sub.billing_day == null) return null;
+  const day = sub.billing_day;
+  if(sub.billing_cycle === 'yearly'){
+    if(sub.billing_month == null) return null;
+    const m0 = sub.billing_month - 1;
+    let cand = clampedDate(today.getFullYear(), m0, day);
+    if(cand < today) cand = clampedDate(today.getFullYear() + 1, m0, day);
+    return cand;
+  }
+  let cand = clampedDate(today.getFullYear(), today.getMonth(), day);
+  if(cand < today){
+    const nm = today.getMonth() + 1;
+    cand = clampedDate(today.getFullYear() + Math.floor(nm / 12), nm % 12, day);
+  }
+  return cand;
+}
+/* 要確認バッジの条件（§4.1） */
+function needsAttention(sub){
+  return !(sub.name || '').trim()
+    || sub.amount_yen == null
+    || sub.billing_day == null
+    || (sub.billing_cycle === 'yearly' && sub.billing_month == null);
+}
+/* 表示名: サービス名 → 請求名 → 要確認の順 */
+function displayName(sub){
+  if((sub.name || '').trim()) return sub.name;
+  if((sub.billing_name || '').trim()) return sub.billing_name;
+  return '（名称未確認）';
+}
+/* 登録順の比較（created_at 昇順 → source_id 昇順（null は後ろ）→ id 昇順） */
+function byCreated(a, b){
+  const ca = a.created_at || '', cb = b.created_at || '';
+  if(ca !== cb) return ca < cb ? -1 : 1;
+  const sa = a.source_id != null ? a.source_id : Number.MAX_SAFE_INTEGER;
+  const sb2 = b.source_id != null ? b.source_id : Number.MAX_SAFE_INTEGER;
+  if(sa !== sb2) return sa - sb2;
+  return a.id < b.id ? -1 : (a.id > b.id ? 1 : 0);
+}
+/* active の並び: 次回課金日が近い順。次回を計算できない行は最後尾 */
+function sortActive(subs, today){
+  return subs.filter(s => s.status === 'active').slice().sort((a, b) => {
+    const na = nextBillingDate(a, today), nb = nextBillingDate(b, today);
+    if(na && nb){ const d = na - nb; if(d !== 0) return d; }
+    else if(na) return -1;
+    else if(nb) return 1;
+    return byCreated(a, b);
+  });
+}
+function sortCancelled(subs){
+  return subs.filter(s => s.status === 'cancelled').slice().sort(byCreated);
+}
+/* 集計（§4.1／§4.7）。金額 null は 0 として扱う。年額は更新月が今月のときだけ全額計上 */
+function summarize(subs, today){
+  const act = subs.filter(s => s.status === 'active');
+  const thisMonth = today.getMonth() + 1;
+  let monthTotal = 0, remaining = 0, next = null;
+  const confirmList = [];
+  act.forEach(s => {
+    const amt = s.amount_yen != null ? s.amount_yen : 0;
+    if(s.billing_cycle === 'yearly'){ if(s.billing_month === thisMonth) monthTotal += amt; }
+    else monthTotal += amt;
+    const nb = nextBillingDate(s, today);
+    if(nb){
+      if(nb.getFullYear() === today.getFullYear() && nb.getMonth() === today.getMonth()) remaining += amt;
+      if(!next || nb < next.date) next = { sub: s, date: nb };
+      /* 課金2日前確認: 次回課金日 − 今日 ＝ 2日 かつ その課金日への回答がない */
+      const answered = s.decision != null && s.decision_for === fmtDateKey(nb);
+      if(diffDays(today, nb) === 2 && !answered) confirmList.push({ sub: s, date: nb });
+    }
+  });
+  confirmList.sort((a, b) => (a.date - b.date) || byCreated(a.sub, b.sub));
+  return { monthTotal: monthTotal, remaining: remaining, next: next, confirmList: confirmList };
+}
+/* ==== CALC END ==== */
+
+/* ============================================================
+   データ操作（subscriptions / subscription_monthly_memos テーブル経由のみ）
+   ============================================================ */
+async function loadAll(){
+  const r = await sb.from('subscriptions').select('*').order('created_at', { ascending: true }).order('id', { ascending: true });
+  if(r.error) throw r.error;
+  items = r.data || [];
+}
+async function reloadList(){
+  try{ await loadAll(); renderList(); }
+  catch(e){ showListErr('データの読み込みに失敗しました: ' + (e.message || e)); }
+}
+function showListErr(msg){
+  $('listErr').textContent = msg;
+  $('listErr').classList.remove('hidden');
+}
+async function setStatus(it, status){
+  const r = await sb.from('subscriptions').update({ status: status, updated_at: new Date().toISOString() }).eq('id', it.id);
+  if(r.error){ showListErr('状態の変更に失敗しました: ' + r.error.message); return; }
+  await reloadList();
+}
+async function recordDecision(it, dateKey, decision){
+  const r = await sb.from('subscriptions').update({ decision: decision, decision_for: dateKey, updated_at: new Date().toISOString() }).eq('id', it.id);
+  if(r.error){ showListErr('確認の保存に失敗しました: ' + r.error.message); return; }
+  await reloadList();
+}
+async function removeItem(it){
+  const ok = await askConfirm('「' + displayName(it) + '」を完全に削除しますか？\nこれは「解約済みにする」とは別の操作で、記録そのものが消えて元に戻せません。', '完全に削除する', true);
+  if(!ok) return;
+  const r = await sb.from('subscriptions').delete().eq('id', it.id);
+  if(r.error){ showListErr('削除に失敗しました: ' + r.error.message); return; }
+  await reloadList();
+}
+
+/* ============================================================
+   描画
+   ============================================================ */
+function subCard(it, today){
+  const nb = it.status === 'active' ? nextBillingDate(it, today) : null;
+  const cycleLabel = it.billing_cycle === 'yearly' ? '年額' : '月額';
+  const cycleDetail = it.billing_cycle === 'yearly'
+    ? (it.billing_month != null ? it.billing_month + '月更新' : '更新月未定')
+    : '毎月';
+  const dayDetail = it.billing_day != null ? it.billing_day + '日課金' : '課金日未定';
+  const amountHtml = it.amount_yen != null
+    ? '<span class="amount">' + yen(it.amount_yen) + '</span>'
+    : '<span class="amount"><span class="unknown">金額 要確認</span></span>';
+  return '<div class="card">' +
+    '<p class="sname">' + esc(displayName(it)) + (needsAttention(it) ? '<span class="badge">要確認</span>' : '') + '</p>' +
+    '<p style="margin:0 0 6px">' + amountHtml +
+      ' <span class="pill">' + cycleLabel + '</span>' +
+      '<span class="pill' + (it.status === 'active' ? '' : ' off') + '">' + (it.status === 'active' ? '利用中' : '解約済み') + '</span></p>' +
+    '<p class="sdesc">' + esc(cycleDetail) + '・' + esc(dayDetail) +
+      (it.status === 'active' ? (nb ? '<br>次回課金: ' + esc(fmtDateJP(nb)) : '<br>次回課金: 未定') : '') +
+      (it.payment_method ? '<br>支払い: ' + esc(it.payment_method) : '') +
+      ((it.name || '').trim() && (it.billing_name || '').trim() ? '<br>明細請求名: ' + esc(it.billing_name) : '') +
+    '</p>' +
+    (it.note ? '<p class="smemo"><span class="mtag">メモ</span>' + esc(it.note) + '</p>' : '') +
+    '<div class="srow-btns">' +
+      '<button type="button" class="ghost" data-act="edit" data-id="' + it.id + '">編集</button>' +
+      (it.status === 'active'
+        ? '<button type="button" class="ghost" data-act="cancel" data-id="' + it.id + '">解約済みにする</button>'
+        : '<button type="button" class="ghost" data-act="activate" data-id="' + it.id + '">利用中に戻す</button>') +
+      '<button type="button" class="ghost" data-act="remove" data-id="' + it.id + '">削除</button>' +
+    '</div>' +
+  '</div>';
+}
+function renderList(){
+  $('listErr').classList.add('hidden');
+  const today = todayLocal();
+  const sum = summarize(items, today);
+  $('sumMonthTotal').textContent = yen(sum.monthTotal);
+  $('sumRemaining').textContent = yen(sum.remaining);
+  $('sumNext').textContent = sum.next
+    ? '次回課金: ' + displayName(sum.next.sub) + '（' + fmtDateJP(sum.next.date) + '・' + (sum.next.sub.amount_yen != null ? yen(sum.next.sub.amount_yen) : '金額要確認') + '）'
+    : '次回課金: —';
+
+  /* 課金2日前確認枠 */
+  if(sum.confirmList.length){
+    $('confirmCard').classList.remove('hidden');
+    $('confirmBody').innerHTML = sum.confirmList.map(c =>
+      '<div style="border-top:1px solid var(--pbb-soft-border);padding:10px 0 4px">' +
+        '<p class="sname" style="margin-bottom:2px">' + esc(displayName(c.sub)) + '</p>' +
+        '<p class="sdesc">' + esc(fmtDateJP(c.date)) + ' に ' + (c.sub.amount_yen != null ? yen(c.sub.amount_yen) : '金額要確認') + ' が課金されます。</p>' +
+        '<div class="srow-btns">' +
+          '<button type="button" class="main" data-dec="keep" data-id="' + c.sub.id + '" data-for="' + fmtDateKey(c.date) + '">続ける</button>' +
+          '<button type="button" class="ghost" data-dec="cancel" data-id="' + c.sub.id + '" data-for="' + fmtDateKey(c.date) + '">解約する</button>' +
+          '<button type="button" class="ghost" data-dec="undecided" data-id="' + c.sub.id + '" data-for="' + fmtDateKey(c.date) + '">未定</button>' +
+        '</div>' +
+      '</div>'
+    ).join('');
+    $('confirmBody').querySelectorAll('[data-dec]').forEach(b => {
+      const it = items.find(x => x.id === b.dataset.id);
+      if(it) b.onclick = () => recordDecision(it, b.dataset.for, b.dataset.dec);
+    });
+  } else {
+    $('confirmCard').classList.add('hidden');
+    $('confirmBody').innerHTML = '';
+  }
+
+  const act = sortActive(items, today);
+  if(!act.length && !items.length){
+    $('listBody').innerHTML = '<div class="card"><div class="empty"><img src="assets/mascot.png" alt=""><p class="note">まだサブスクが登録されていません。「＋ サブスクを追加」から登録できます。</p></div></div>';
+  } else if(!act.length){
+    $('listBody').innerHTML = '<div class="card"><p class="note">利用中のサブスクはありません。</p></div>';
+  } else {
+    $('listBody').innerHTML = act.map(it => subCard(it, today)).join('');
+  }
+  const can = sortCancelled(items);
+  $('cancelledWrap').classList.toggle('hidden', !can.length);
+  $('cancelledBody').innerHTML = can.map(it => subCard(it, today)).join('');
+
+  document.querySelectorAll('#listBody [data-act], #cancelledBody [data-act]').forEach(b => {
+    const it = items.find(x => x.id === b.dataset.id);
+    if(!it) return;
+    if(b.dataset.act === 'edit') b.onclick = () => openForm(it);
+    else if(b.dataset.act === 'cancel') b.onclick = () => setStatus(it, 'cancelled');
+    else if(b.dataset.act === 'activate') b.onclick = () => setStatus(it, 'active');
+    else if(b.dataset.act === 'remove') b.onclick = () => removeItem(it);
+  });
+}
+
+/* ============================================================
+   月次メモ
+   ============================================================ */
+function currentMonthKey(){ const t = new Date(); return t.getFullYear() + '-' + pad2(t.getMonth() + 1); }
+function shiftMonthKey(key, delta){
+  const p = key.split('-'); let y = Number(p[0]), m = Number(p[1]) - 1 + delta;
+  y += Math.floor(m / 12); m = ((m % 12) + 12) % 12;
+  return y + '-' + pad2(m + 1);
+}
+async function loadMemo(){
+  $('memoErr').classList.add('hidden');
+  $('memoSaved').classList.add('hidden');
+  $('memoMonth').value = memoMonth;
+  $('memoSpent').value = '';
+  $('memoUnused').value = '';
+  try{
+    const r = await sb.from('subscription_monthly_memos').select('*').eq('month', memoMonth).maybeSingle();
+    if(r.error) throw r.error;
+    if(r.data){
+      $('memoSpent').value = r.data.spent_yen != null ? r.data.spent_yen : '';
+      $('memoUnused').value = r.data.unused_memo || '';
+    }
+  }catch(e){
+    $('memoErr').textContent = '月次メモの読み込みに失敗しました: ' + (e.message || e);
+    $('memoErr').classList.remove('hidden');
+  }
+}
+function memoError(msg){
+  $('memoErr').textContent = msg;
+  $('memoErr').classList.remove('hidden');
+}
+$('memoPrev').onclick = async () => { memoMonth = shiftMonthKey(memoMonth, -1); await loadMemo(); };
+$('memoNext').onclick = async () => { memoMonth = shiftMonthKey(memoMonth, 1); await loadMemo(); };
+$('memoMonth').onchange = async () => {
+  const v = $('memoMonth').value;
+  if(/^\d{4}-\d{2}$/.test(v)){ memoMonth = v; await loadMemo(); }
+};
+$('memoSave').onclick = async () => {
+  $('memoErr').classList.add('hidden');
+  $('memoSaved').classList.add('hidden');
+  const spentRaw = $('memoSpent').value.trim();
+  let spent = null;
+  if(spentRaw !== ''){
+    spent = Number(spentRaw);
+    if(!Number.isInteger(spent) || spent < 0 || spent > 100000000){ memoError('支出は 0〜100,000,000 の整数で入力してください（未入力でも保存できます）。'); return; }
+  }
+  const unused = $('memoUnused').value;
+  if(unused.length > 1000){ memoError('メモは1000字までです。'); return; }
+  $('memoSave').disabled = true;
+  try{
+    const r = await sb.from('subscription_monthly_memos').upsert(
+      { user_id: sbUser.id, month: memoMonth, spent_yen: spent, unused_memo: unused, updated_at: new Date().toISOString() },
+      { onConflict: 'user_id,month' }
+    );
+    if(r.error) throw r.error;
+    $('memoSaved').classList.remove('hidden');
+  }catch(e){
+    memoError('月次メモの保存に失敗しました: ' + (e.message || e));
+  }
+  $('memoSave').disabled = false;
+};
+
+/* ============================================================
+   追加・編集フォーム
+   ============================================================ */
+function show(view){
+  $('viewList').classList.toggle('hidden', view !== 'list');
+  $('viewForm').classList.toggle('hidden', view !== 'form');
+}
+function renderCycleSeg(){
+  $('fCycleSeg').querySelectorAll('[data-cycle]').forEach(b => b.classList.toggle('on', b.dataset.cycle === formCycle));
+  $('monthBlock').classList.toggle('hidden', formCycle !== 'yearly');
+}
+$('fCycleSeg').querySelectorAll('[data-cycle]').forEach(b => b.onclick = () => { formCycle = b.dataset.cycle; renderCycleSeg(); });
+function openForm(it){
+  editId = it ? it.id : null;
+  formCycle = it ? it.billing_cycle : 'monthly';
+  $('formTitle').textContent = it ? 'サブスクを編集' : 'サブスクを追加';
+  $('fName').value = it ? (it.name || '') : '';
+  $('fBillingName').value = it ? (it.billing_name || '') : '';
+  $('fAmount').value = it && it.amount_yen != null ? it.amount_yen : '';
+  $('fMonth').value = it && it.billing_month != null ? it.billing_month : '';
+  $('fDay').value = it && it.billing_day != null ? it.billing_day : '';
+  $('fPayment').value = it ? (it.payment_method || '') : '';
+  $('fNote').value = it ? (it.note || '') : '';
+  $('formErr').classList.add('hidden');
+  renderCycleSeg();
+  show('form');
+}
+function formError(msg){
+  $('formErr').textContent = msg;
+  $('formErr').classList.remove('hidden');
+}
+function parseOptInt(raw, min, max, label){
+  if(raw === '') return { value: null };
+  const n = Number(raw);
+  if(!Number.isInteger(n) || n < min || n > max) return { error: label + 'は ' + min + '〜' + max + ' の整数で入力してください（未入力でも保存できます）。' };
+  return { value: n };
+}
+$('addOpen').onclick = () => openForm(null);
+$('formBack').onclick = () => show('list');
+$('formCancel').onclick = () => show('list');
+$('formSave').onclick = async () => {
+  const name = $('fName').value.trim();
+  const billingName = $('fBillingName').value.trim();
+  const payment = $('fPayment').value.trim();
+  const note = $('fNote').value;
+  if(name.length > 80){ formError('サービス名は80字までです。'); return; }
+  if(billingName.length > 80){ formError('明細請求名は80字までです。'); return; }
+  if(payment.length > 60){ formError('支払い方法は60字までです。'); return; }
+  if(note.length > 300){ formError('メモは300字までです。'); return; }
+  const amount = parseOptInt($('fAmount').value.trim(), 0, 10000000, '金額');
+  if(amount.error){ formError(amount.error); return; }
+  const day = parseOptInt($('fDay').value.trim(), 1, 31, '課金日');
+  if(day.error){ formError(day.error); return; }
+  let month = { value: null };
+  if(formCycle === 'yearly'){
+    month = parseOptInt($('fMonth').value.trim(), 1, 12, '更新月');
+    if(month.error){ formError(month.error); return; }
+  }
+  $('formErr').classList.add('hidden');
+  $('formSave').disabled = true;
+  const payload = {
+    name: name,
+    billing_name: billingName,
+    amount_yen: amount.value,
+    billing_cycle: formCycle,
+    billing_month: formCycle === 'yearly' ? month.value : null,
+    billing_day: day.value,
+    payment_method: payment,
+    note: note,
+    updated_at: new Date().toISOString()
+  };
+  try{
+    if(editId){
+      const r = await sb.from('subscriptions').update(payload).eq('id', editId);
+      if(r.error) throw r.error;
+    } else {
+      const r = await sb.from('subscriptions').insert(Object.assign({ user_id: sbUser.id, source_id: null, status: 'active', decision: null, decision_for: null }, payload));
+      if(r.error) throw r.error;
+    }
+  }catch(e){
+    $('formSave').disabled = false;
+    formError('保存に失敗しました: ' + (e.message || e));
+    return;
+  }
+  $('formSave').disabled = false;
+  await reloadList();
+  show('list');
+};
+
+/* ============================================================
+   認証・起動
+   セッション復元が終わるまでは「復元中」表示のみとし、ログイン画面も
+   データも出さない。未ログインと確定した時だけログイン画面を出す。
+   データ取得は復元完了後にのみ開始する。
+   エラー時は勝手にサインアウトしない（レシピと同方針）。
+   ============================================================ */
+function showAuth(){
+  $('viewLoading').classList.add('hidden');
+  $('viewAuth').classList.remove('hidden');
+  $('viewApp').classList.add('hidden');
+}
+async function boot(){
+  if(!sb){ showAuth(); $('authMsg').textContent = '接続の初期化に失敗しました。通信環境を確認して、ページを開き直してください。'; return; }
+  if(!sbUser){ showAuth(); return; }
+  $('viewLoading').classList.add('hidden');
+  $('viewAuth').classList.add('hidden');
+  $('viewApp').classList.remove('hidden');
+  $('listBody').innerHTML = '<div class="card"><p class="note"><span class="spin"></span>読み込んでいます…</p></div>';
+  try{
+    await loadAll();
+  }catch(e){
+    $('listBody').innerHTML = '<div class="card"><div class="empty"><img src="assets/mascot.png" alt=""><p class="err">データの読み込みに失敗しました: ' + esc(e.message || e) + '</p><button class="ghost" id="retryLoad" type="button">もう一度読み込む</button></div></div>';
+    const rb = $('retryLoad'); if(rb) rb.onclick = boot;
+    return;
+  }
+  if(!memoMonth) memoMonth = currentMonthKey();
+  await loadMemo();
+  show('list');
+  renderList();
+}
+async function initAuth(){
+  const sess = await sb.auth.getSession();
+  sbUser = sess.data.session ? sess.data.session.user : null;
+  let booted = false;
+  sb.auth.onAuthStateChange(async (ev, session) => {
+    sbUser = session ? session.user : null;
+    if(ev === 'SIGNED_OUT'){ showAuth(); return; }
+    if(sbUser && !booted){ booted = true; await boot(); }
+  });
+  if(sbUser){ booted = true; await boot(); }
+  else showAuth();
+}
+if(sb){
+  $('authSignIn').onclick = async () => {
+    $('authMsg').textContent = '';
+    const r = await sb.auth.signInWithPassword({ email: $('authEmail').value.trim(), password: $('authPass').value });
+    if(r.error){ $('authMsg').textContent = 'ログインできませんでした: ' + r.error.message; return; }
+    sbUser = r.data.user;
+    await boot();
+  };
+  $('authSignOut').onclick = async () => { await sb.auth.signOut(); showAuth(); };
+  initAuth().catch(e => { showAuth(); $('authMsg').textContent = '初期化に失敗しました: ' + (e.message || e); });
+} else {
+  showAuth();
+}
+</script>
+</body>
+</html>
